@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#142126" />
+    <title>3d.city Asset Library · Nagpur 3D</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #a9c0c7; font-family: Inter, Arial, sans-serif; }
+      canvas { display: block; width: 100%; height: 100%; }
+      .title { position: fixed; z-index: 2; top: 20px; left: 22px; color: #f4f2ec; text-shadow: 0 2px 12px #172326; pointer-events: none; }
+      .title strong { display: block; font-size: 14px; letter-spacing: .14em; }
+      .title span { display: block; margin-top: 5px; color: #e0e9e7; font-size: 11px; }
+      nav { position: fixed; z-index: 2; top: 16px; right: 18px; display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; max-width: min(930px, 75vw); }
+      button { border: 1px solid rgba(240,245,240,.32); border-radius: 9px; padding: 9px 12px; color: #f6f3ec; background: rgba(20,37,42,.89); font: 650 11px Arial,sans-serif; letter-spacing: .035em; cursor: pointer; box-shadow: 0 5px 20px rgba(13,22,25,.24); backdrop-filter: blur(9px); }
+      button:hover, button[aria-pressed="true"] { background: #a85f34; }
+      .zoom { position: fixed; z-index: 2; right: 18px; bottom: 20px; display: grid; gap: 8px; }
+      .zoom button { width: 46px; height: 46px; padding: 0; font-size: 24px; }
+      .hint { position: fixed; z-index: 2; left: 50%; bottom: 19px; transform: translateX(-50%); color: #f4f1e9; background: rgba(20,37,42,.75); border: 1px solid rgba(240,245,240,.2); border-radius: 20px; padding: 9px 14px; font-size: 11px; letter-spacing: .025em; backdrop-filter: blur(9px); pointer-events: none; }
+      .loading { position: fixed; z-index: 3; inset: 0; display: grid; place-items: center; color: #f4f1e9; background: #182326; font-size: 14px; letter-spacing: .1em; }
+      .loading[hidden] { display: none; }
+      @media (max-width: 820px) {
+        .title { top: 8px; left: 12px; }
+        .title span { display: none; }
+        nav { top: 37px; left: 10px; right: 10px; max-width: none; flex-wrap: nowrap; justify-content: flex-start; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+        nav::-webkit-scrollbar { display: none; }
+        button { padding: 8px 10px; font-size: 10px; }
+        .zoom { right: 10px; bottom: 13px; }
+        .hint { left: 12px; bottom: 16px; transform: none; font-size: 10px; }
+      }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+    </script>
+  </head>
+  <body>
+    <div class="loading" id="loading">LOADING CITY ASSET PACK…</div>
+    <header class="title"><strong>3D CITY ASSETS</strong><span>Filtered city models and textures · source names preserved</span></header>
+    <nav id="categories" aria-label="Choose an asset group"></nav>
+    <div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
+    <div class="hint">Drag to orbit · scroll to zoom · select a category</div>
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+      const categories = [
+        { id: 'flats', label: 'Flats', file: 'Buildings/Flats/elements.glb', map: 'Textures/Buildings/building.png', scale: 1 },
+        { id: 'homes', label: 'Homes', file: 'Buildings/Homes/elements.glb', map: 'Textures/Buildings/building.png', scale: 1 },
+        { id: 'commercial', label: 'Commercial', file: 'Buildings/Commercial/elements.glb', map: 'Textures/Buildings/building.png', scale: 1 },
+        { id: 'industrial', label: 'Industrial', file: 'Buildings/Industrial/elements.glb', map: 'Textures/Buildings/building.png', scale: 1 },
+        { id: 'civic', label: 'Civic', file: 'Buildings/Civic/elements.glb', map: 'Textures/Town/town.png', scale: 1 },
+        { id: 'trees', label: 'Trees', file: 'Nature/Trees/elements.glb', map: 'Textures/Town/town.png', scale: 1 },
+        { id: 'parks', label: 'Parks', file: 'Nature/Parks/elements.glb', map: 'Textures/Town/town.png', scale: 1 },
+        { id: 'city-vehicles', label: 'City Vehicles', file: 'Transport/City-Vehicles/elements.glb', map: 'Textures/Town/town.png', scale: 1 },
+        { id: 'cars', label: 'Cars', file: 'Transport/Cars/cars.glb', map: 'Textures/Vehicles/cars.png', scale: 1 },
+        { id: 'roads', label: 'Roads', surface: 'Textures/Roads/road.png' },
+        { id: 'water', label: 'Water', surface: 'Textures/Water/water_n.jpg', water: true },
+      ];
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#a9c0c7');
+      scene.fog = new THREE.Fog('#a9c0c7', 65, 180);
+      const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.1, 500);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.body.appendChild(renderer.domElement);
+      scene.add(new THREE.HemisphereLight('#d9eeff', '#817765', 1.25));
+      const sun = new THREE.DirectionalLight('#fff0d5', 3.0);
+      sun.position.set(-18, 26, 24); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
+      const coolFill = new THREE.DirectionalLight('#9bc8e0', 1.05);
+      coolFill.position.set(12, 10, -18); scene.add(coolFill);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: '#738166', roughness: .96 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -.035; ground.receiveShadow = true; scene.add(ground);
+
+      const draco = new DRACOLoader();
+      draco.setDecoderPath('./Source/draco/');
+      const loader = new GLTFLoader().setDRACOLoader(draco);
+      const textureLoader = new THREE.TextureLoader();
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true; controls.dampingFactor = .075; controls.minDistance = 2; controls.maxDistance = 130; controls.maxPolarAngle = Math.PI * .49;
+      let activeGroup = null, activeButton = null, targetDistance = 36;
+      const target = new THREE.Vector3();
+
+      async function show(category, button) {
+        document.querySelector('#loading').hidden = false;
+        if (activeGroup) { scene.remove(activeGroup); activeGroup.traverse(obj => { if (obj.geometry && obj.userData.generated) obj.geometry.dispose(); }); }
+        if (activeButton) activeButton.setAttribute('aria-pressed', 'false');
+        activeButton = button; activeButton.setAttribute('aria-pressed', 'true');
+        const group = new THREE.Group(); group.name = category.label;
+        if (category.file) {
+          const gltf = await loader.loadAsync(category.file);
+          const map = await textureLoader.loadAsync(category.map);
+          map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 8;
+          const material = new THREE.MeshStandardMaterial({ map, roughness: .79, metalness: .03, side: THREE.DoubleSide });
+          const model = gltf.scene;
+          model.scale.multiplyScalar(category.scale || 1);
+          model.traverse(obj => { if (obj.isMesh) { obj.material = material; obj.castShadow = true; obj.receiveShadow = true; } });
+          group.add(model);
+        } else {
+          const map = await textureLoader.loadAsync(category.surface);
+          if (category.water) {
+            map.colorSpace = THREE.NoColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(9, 6); map.anisotropy = 8;
+            const material = new THREE.MeshPhysicalMaterial({ color: '#4ba5b7', normalMap: map, roughness: .22, metalness: .12, clearcoat: .7, clearcoatRoughness: .2, side: THREE.DoubleSide });
+            const lake = new THREE.Mesh(new THREE.CircleGeometry(14, 96), material); lake.rotation.x = -Math.PI / 2; lake.position.y = .02; lake.receiveShadow = true; lake.userData.generated = true; group.add(lake);
+          } else {
+            map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(4, 4); map.anisotropy = 8;
+            const road = new THREE.Mesh(new THREE.PlaneGeometry(22, 14), new THREE.MeshStandardMaterial({ map, roughness: .9, side: THREE.DoubleSide }));
+            road.rotation.x = -Math.PI / 2; road.position.y = .02; road.receiveShadow = true; road.userData.generated = true; group.add(road);
+          }
+        }
+        const bounds = new THREE.Box3().setFromObject(group);
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        group.position.x -= center.x; group.position.z -= center.z; group.position.y -= bounds.min.y;
+        const maxDimension = Math.max(size.x, size.y, size.z, 2);
+        target.set(0, Math.max(.6, size.y * .34), 0);
+        targetDistance = Math.max(7, maxDimension * 1.55);
+        camera.position.set(targetDistance * .72, targetDistance * .54, targetDistance);
+        camera.far = Math.max(300, targetDistance * 8); camera.updateProjectionMatrix();
+        controls.target.copy(target); controls.update();
+        scene.add(group); activeGroup = group;
+        document.querySelector('#loading').hidden = true;
+      }
+
+      const nav = document.querySelector('#categories');
+      categories.forEach((category, index) => {
+        const button = document.createElement('button'); button.textContent = category.label; button.setAttribute('aria-pressed', 'false');
+        button.onclick = () => show(category, button).catch(error => { console.error(error); document.querySelector('#loading').textContent = `Could not load ${category.label}`; });
+        nav.append(button);
+        if (index === 0) show(category, button).catch(error => { console.error(error); document.querySelector('#loading').textContent = `Could not load ${category.label}`; });
+      });
+      document.querySelector('#zoomIn').onclick = () => { camera.position.lerp(controls.target, .18); };
+      document.querySelector('#zoomOut').onclick = () => { const offset = camera.position.clone().sub(controls.target).multiplyScalar(1.22); camera.position.copy(controls.target).add(offset); };
+      function frame() { requestAnimationFrame(frame); controls.update(); renderer.render(scene, camera); }
+      frame();
+      addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    </script>
+  </body>
+</html>
