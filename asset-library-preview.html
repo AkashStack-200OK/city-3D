@@ -15,7 +15,7 @@
       nav { position: fixed; z-index: 2; top: 16px; right: 18px; display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; max-width: min(930px, 75vw); }
       button { border: 1px solid rgba(240,245,240,.32); border-radius: 9px; padding: 9px 12px; color: #f6f3ec; background: rgba(20,37,42,.89); font: 650 11px Arial,sans-serif; letter-spacing: .035em; cursor: pointer; box-shadow: 0 5px 20px rgba(13,22,25,.24); backdrop-filter: blur(9px); }
       button:hover, button[aria-pressed="true"] { background: #a85f34; }
-      .zoom { position: fixed; z-index: 2; right: 18px; bottom: 20px; display: grid; gap: 8px; }
+      .mall-link { position: fixed; z-index: 2; top: 68px; right: 18px; border: 1px solid rgba(240,245,240,.32); border-radius: 9px; padding: 9px 12px; color: #f6f3ec; background: rgba(168,95,52,.94); text-decoration: none; font: 700 11px Arial,sans-serif; letter-spacing: .06em; box-shadow: 0 5px 20px rgba(13,22,25,.24); }\n      .mall-link:hover { background: #c47a4b; }\n      .zoom { position: fixed; z-index: 2; right: 18px; bottom: 20px; display: grid; gap: 8px; }
       .zoom button { width: 46px; height: 46px; padding: 0; font-size: 24px; }
       .hint { position: fixed; z-index: 2; left: 50%; bottom: 19px; transform: translateX(-50%); color: #f4f1e9; background: rgba(20,37,42,.75); border: 1px solid rgba(240,245,240,.2); border-radius: 20px; padding: 9px 14px; font-size: 11px; letter-spacing: .025em; backdrop-filter: blur(9px); pointer-events: none; }
       .loading { position: fixed; z-index: 3; inset: 0; display: grid; place-items: center; color: #f4f1e9; background: #182326; font-size: 14px; letter-spacing: .1em; }
@@ -37,7 +37,7 @@
   <body>
     <div class="loading" id="loading">LOADING CITY ASSET PACK…</div>
     <header class="title"><strong>3D CITY ASSETS</strong><span>Filtered city models and textures · source names preserved</span></header>
-    <nav id="categories" aria-label="Choose an asset group"></nav>
+    <nav id="categories" aria-label="Choose an asset group"></nav>\n    <a class="mall-link" href="./mall-2026-preview.html">MALL 2026 ↗</a>
     <div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
     <div class="hint">Drag to orbit · scroll to zoom · select a category</div>
     <script type="module">
