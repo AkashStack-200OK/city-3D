@@ -27,6 +27,11 @@ header{position:fixed;z-index:3;left:34px;top:27px;display:flex;align-items:cent
 <div class="badge"><i></i> ARRIVAL PLAZA · ACTIVE</div>
 <div class="hint">DRAG TO ORBIT <span>·</span> SCROLL TO EXPLORE</div>
 <nav class="viewbar" aria-label="Scene views"><button class="active" data-view="arrival">ARRIVAL</button><button data-view="facade">FACADE</button><button data-view="parking">PARKING</button><button data-view="aerial">AERIAL</button></nav>
+<script>
+window.addEventListener('error',event=>{const screen=document.querySelector('#loading');if(screen){screen.textContent='SCENE ERROR · '+(event.message||'Unable to load the 3D scene');screen.classList.add('error');screen.style.opacity='1';screen.style.pointerEvents='auto'}});
+window.addEventListener('unhandledrejection',event=>{const screen=document.querySelector('#loading');if(screen){screen.textContent='SCENE ERROR · '+String(event.reason||'Unable to load the 3D scene');screen.classList.add('error');screen.style.opacity='1';screen.style.pointerEvents='auto'}});
+window.setTimeout(()=>{const screen=document.querySelector('#loading');if(screen&&!screen.classList.contains('done')){screen.textContent='SCENE DID NOT START · Reload to try again';screen.classList.add('error');screen.style.opacity='1'}},12000);
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
