@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09131b">
+<title>ASTER · Nagpur Mall District</title>
+<style>
+:root{color-scheme:dark;--ink:#eef3ed;--muted:#a8b7b9;--glass:rgba(12,23,29,.76);--line:rgba(224,237,230,.18);--mint:#a9d3bd;--sand:#d9c4a4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9ced0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}canvas{display:block}
+header{position:fixed;z-index:3;left:34px;top:27px;display:flex;align-items:center;gap:12px;color:var(--ink);pointer-events:none}.mark{width:35px;height:35px;border:1px solid #b8d4c1;border-radius:50%;display:grid;place-items:center;color:#d4e3d4;font-size:18px}.wordmark{font-size:12px;font-weight:750;letter-spacing:.26em}.submark{font-size:9px;color:#bac8c5;letter-spacing:.2em;margin-top:4px}
+.panel{position:fixed;z-index:3;left:34px;top:94px;width:min(360px,calc(100vw - 34px));padding:22px 22px 19px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(140deg,rgba(12,23,29,.89),rgba(12,23,29,.61));backdrop-filter:blur(20px);box-shadow:0 24px 65px #07151a42;color:var(--ink)}
+.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--mint);font-weight:700}.panel h1{font-family:Georgia,serif;font-weight:400;font-size:34px;letter-spacing:-.045em;line-height:.98;margin:12px 0 10px}.panel p{font-size:11px;color:#c0ccca;line-height:1.55;margin:0;max-width:290px}.stats{display:flex;gap:0;margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}.stat{flex:1}.stat b{display:block;font-size:15px;font-weight:600;letter-spacing:-.02em}.stat span{display:block;margin-top:4px;font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:#aebbb7}
+.toolbar{position:fixed;z-index:3;top:30px;right:32px;display:flex;gap:8px}.toolbar button,.viewbar button{font:600 9px inherit;letter-spacing:.1em;color:#e8eeea;background:rgba(12,23,29,.73);border:1px solid var(--line);border-radius:999px;padding:10px 14px;backdrop-filter:blur(14px);cursor:pointer;transition:.2s}.toolbar button:hover,.viewbar button:hover,.viewbar button.active{background:#d7e5db;color:#13221d;border-color:#d7e5db}
+.viewbar{position:fixed;z-index:3;bottom:27px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px;border:1px solid var(--line);border-radius:999px;background:rgba(12,23,29,.78);backdrop-filter:blur(18px);box-shadow:0 8px 35px #07151a42}.viewbar button{padding:10px 15px;white-space:nowrap}
+.hint{position:fixed;z-index:3;right:32px;bottom:35px;color:#e1e8e2;font-size:9px;letter-spacing:.1em;text-transform:uppercase}.hint span{color:#a9d3bd}
+.badge{position:fixed;z-index:3;right:32px;top:91px;border:1px solid var(--line);border-radius:10px;background:var(--glass);backdrop-filter:blur(16px);padding:11px 14px;color:#dce4df;font-size:9px;letter-spacing:.11em}.badge i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a5d7b6;margin-right:8px;box-shadow:0 0 10px #a5d7b6}
+#loading{position:fixed;z-index:8;inset:0;background:#102027;display:grid;place-items:center;color:#dce9df;font-size:10px;letter-spacing:.24em;transition:opacity .7s}#loading.done{opacity:0;pointer-events:none}
+@media(max-width:700px){header{top:16px;left:15px}.panel{top:65px;left:15px;width:calc(100vw - 30px);padding:16px}.panel h1{font-size:27px}.panel p{max-width:100%}.stats{margin-top:12px;padding-top:11px}.toolbar{top:auto;bottom:90px;right:14px}.toolbar button{padding:9px 11px}.viewbar{bottom:15px;max-width:calc(100vw - 20px);overflow:auto;transform:translateX(-50%)}.viewbar button{padding:9px 11px;font-size:8px}.hint,.badge{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="loading">PREPARING ASTER MALL DISTRICT · 2026</div>
+<header><div class="mark">A</div><div><div class="wordmark">ASTER</div><div class="submark">NAGPUR · INDIA</div></div></header>
+<section class="panel"><div class="eyebrow">A NEW CITY LANDMARK · 2026</div><h1>Culture meets<br>commerce.</h1><p>A contemporary retail destination shaped by shade, light and the everyday rhythm of the city.</p><div class="stats"><div class="stat"><b>3 levels</b><span>Retail + leisure</span></div><div class="stat"><b>1,240</b><span>Parking spaces</span></div><div class="stat"><b>24 / 7</b><span>Safe arrival</span></div></div></section>
+<div class="toolbar"><button id="tour">START WALKTHROUGH&nbsp; ↗</button><button id="light">DUSK LIGHT</button></div>
+<div class="badge"><i></i> ARRIVAL PLAZA · ACTIVE</div>
+<div class="hint">DRAG TO ORBIT <span>·</span> SCROLL TO EXPLORE</div>
+<nav class="viewbar" aria-label="Scene views"><button class="active" data-view="arrival">ARRIVAL</button><button data-view="facade">FACADE</button><button data-view="parking">PARKING</button><button data-view="aerial">AERIAL</button></nav>
+<script>
+window.addEventListener('error',event=>{const screen=document.querySelector('#loading');if(screen){screen.textContent='SCENE ERROR · '+(event.message||'Unable to load the 3D scene');screen.classList.add('error');screen.style.opacity='1';screen.style.pointerEvents='auto'}});
+window.addEventListener('unhandledrejection',event=>{const screen=document.querySelector('#loading');if(screen){screen.textContent='SCENE ERROR · '+String(event.reason||'Unable to load the 3D scene');screen.classList.add('error');screen.style.opacity='1';screen.style.pointerEvents='auto'}});
+window.setTimeout(()=>{const screen=document.querySelector('#loading');if(screen&&!screen.classList.contains('done')){screen.textContent='SCENE DID NOT START · Reload to try again';screen.classList.add('error');screen.style.opacity='1'}},12000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#b9ccd0'); scene.fog=new THREE.FogExp2('#b9ccd0',.0034);
+const camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,1500); camera.position.set(76,51,104);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight('#e5f4fa','#4d5148',1.65));
+const sun=new THREE.DirectionalLight('#fff0d9',3.2); sun.position.set(-90,135,90); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.left=-180; sun.shadow.camera.right=180; sun.shadow.camera.top=180; sun.shadow.camera.bottom=-180; scene.add(sun);
+const fill=new THREE.DirectionalLight('#b4d4e7',1.15); fill.position.set(80,45,-90); scene.add(fill);
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.055; controls.maxPolarAngle=Math.PI*.485; controls.minDistance=26; controls.maxDistance=270; controls.target.set(0,12,0);
+const mat=(color,roughness=.72,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+const materials={stone:mat('#d6d0c2',.83),lightStone:mat('#e9e2d5',.76),dark:mat('#202d31',.46,.32),glass:mat('#63949a',.18,.22,{transparent:true,opacity:.78}),glassDark:mat('#29464c',.23,.18),metal:mat('#a8875d',.3,.7),concrete:mat('#999c94',.92),road:mat('#343d40',.9),paint:mat('#e6e4d9',.65),green:mat('#62775a',.88),leaf:mat('#75876c',.85),water:mat('#759c9d',.22,.25),white:mat('#f2eee5',.4),black:mat('#202729',.6),red:mat('#a64739',.38),blue:mat('#496d84',.4),sand:mat('#c8a77b',.72)};
+function box(parent,name,x,y,z,w,h,d,material,opts={}){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.name=name;mesh.position.set(x,y+h/2,z);mesh.castShadow=opts.cast!==false;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function cyl(parent,x,y,z,rTop,rBottom,h,material,segments=16){const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,h,segments),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,r,material,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
+function line(parent,points,radius,material){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(16,points.length*5),radius,8,false),material);m.castShadow=true;parent.add(m);return m}
+const city=new THREE.Group();scene.add(city);
+box(city,'landscape plinth',0,-1.3,0,360,1.2,300,mat('#b6b29e',1));
+box(city,'arrival court',0,-.04,61,218,.18,84,mat('#c8c5b9',.94));
+box(city,'asphalt drive',0,-.06,104,260,.2,36,materials.road);
+box(city,'east access road',134,-.055,15,28,.18,220,materials.road);
+box(city,'west access road',-134,-.055,15,28,.18,220,materials.road);
+for(let x=-112;x<=112;x+=14)box(city,'parking stall stripe',x,.045,52,.13,.025,29,materials.paint,{cast:false});
+for(const z of [37,67])box(city,'parking aisle marking',0,.045,z,218,.025,.16,materials.paint,{cast:false});
+for(let x=-112;x<=112;x+=14)box(city,'curb stop',x,.1,37,.42,.2,.55,mat('#a5a397'),{cast:false});
+for(let x=-125;x<=125;x+=10)box(city,'road dash',x,.07,104,4,.025,.16,materials.paint,{cast:false});
+for(let z=-77;z<112;z+=9)for(const x of [-134,134])box(city,'lane dash',x,.07,z,.15,.025,4,materials.paint,{cast:false});
+
+// A five-part, three-storey retail composition with glazed atrium, deep terraces and a sculpted roof.
+const mall=new THREE.Group();city.add(mall);
+box(mall,'main retail podium',0,0,0,118,19,47,materials.stone);
+box(mall,'upper retail volume',0,19,1,111,8,43,materials.lightStone);
+box(mall,'roof parapet',0,27,1,114,1.1,45,materials.dark);
+box(mall,'left retail wing',-65,0,-.5,14,24,43,materials.lightStone);
+box(mall,'right retail wing',65,0,-.5,14,24,43,materials.lightStone);
+box(mall,'grand atrium glass',0,5,23.8,46,18,.55,materials.glass);
+box(mall,'atrium crown',0,23,23.2,51,.7,3,materials.metal);
+box(mall,'atrium base',0,.3,23.4,49,.6,2,materials.dark);
+for(let x=-22;x<=22;x+=5.5)box(mall,'atrium mullion',x,5,24.18,.16,17.5,.18,materials.metal);
+for(let y=4;y<=21;y+=5.5)box(mall,'atrium transom',0,y,24.18,45,.15,.2,materials.metal);
+for(let level=0;level<3;level++){const y=2+level*8;box(mall,'continuous ribbon glazing',0,y,23.85,107,4.8,.18,materials.glassDark);for(let x=-52;x<=52;x+=4.1)box(mall,'facade vertical fin',x,y,24.12,.16,4.75,.27,materials.metal);box(mall,'terrace slab',0,y+2.65,25,112,.38,3.5,materials.lightStone);box(mall,'balustrade',0,y+3.3,26.5,108,.7,.1,materials.glass)}
+for(const x of [-59,59]){for(let z=-18;z<=18;z+=6){box(mall,'wing glazing',x,7,z, .18,12,4.5,materials.glass);box(mall,'wing fin',x+(x<0?-.18:.18),7,z+2.2,.28,13,.18,materials.metal)}}
+box(mall,'floating canopy soffit',0,1.5,34,64,.65,18,materials.dark);
+box(mall,'floating canopy roof',0,2.05,34,67,.42,19,materials.lightStone);
+for(let x=-29;x<=29;x+=14)cyl(mall,x,0,39,.18,.3,1.7,materials.metal,12);
+box(mall,'entry portal',0,4,27,24,8,.8,materials.dark);
+box(mall,'portal reveal',0,4.15,27.5,20,6.4,.16,materials.glass);
+box(mall,'ASTER sign panel',0,9,27,15,1.5,.5,materials.dark);
+for(let x=-6;x<=6;x+=1.5)box(mall,'sign letters',x,9.1,27.32,.65,.82,.12,materials.white);
+for(let x=-48;x<=48;x+=16){box(mall,'roof lightwell',x,28,-.8,7,.24,17,materials.glass);box(mall,'roof mechanical screen',x,29,-15,9,2,2,materials.dark)}
+// Warm interior atrium floors visible through clear curtain wall.
+for(let y of [5,11,17])box(mall,'atrium mezzanine',0,y,20,36,.32,8,materials.lightStone);
+for(let x of [-13,13])cyl(mall,x,.5,21,.2,.35,18,materials.metal,12);
+for(let i=0;i<9;i++){const x=-20+i*5;box(mall,'shop glow',x,4,23.95,3.7,2.3,.05,mat(i%3?'#d0a77c':'#e5d0a4',.35,.05,{emissive:new THREE.Color(i%3?'#45301b':'#55401e'),emissiveIntensity:.45}),{cast:false})}
+// Reflecting court and planted edges.
+const pool=new THREE.Mesh(new THREE.BoxGeometry(52,.18,7),materials.water);pool.position.set(0,.08,48);pool.receiveShadow=true;city.add(pool);
+for(const x of [-95,-81,-67,67,81,95]){box(city,'tree planter',x,.2,28,8,.5,8,materials.dark);cyl(city,x,1,28,.26,.45,2.2,materials.sand,10);sphere(city,x,4.2,28,2.8,materials.leaf,1,1.08,1)}
+for(let i=0;i<20;i++){const x=-122+i*12.8;const z=(i%2?88:120);cyl(city,x,1,z,.25,.4,2.6,materials.sand,10);sphere(city,x,4.8,z,3.2,mat(i%2?'#6e856a':'#829276',.9),1,1.1,1)}
+// Security gatehouse, bollards and two independently animated boom barriers.
+const security=new THREE.Group();city.add(security);
+box(security,'security island',0,.25,82,58,.5,8,materials.lightStone);
+box(security,'guardhouse',0,.3,77,10,3.5,6,materials.dark);
+box(security,'guardhouse glass',0,1.3,73.92,7,1.7,.08,materials.glass);
+box(security,'gate roof',0,2.25,77,12,.3,7,materials.metal);
+for(const x of [-24,24]){cyl(security,x,.1,78,.5,.5,1.1,mat('#b7aa8f'),16);cyl(security,x,.1,78,.38,.38,.65,materials.dark,16);cyl(security,x,1,78,.09,.09,1.4,materials.red,12)}
+for(const [x,rot] of [[-17,-.08],[17,.07]]){const pivot=new THREE.Group();pivot.position.set(x,1.45,78);security.add(pivot);box(pivot,'raised security barrier',3.4,0,0,7,.16,.18,materials.white);for(let s=-.2;s<=7;s+=1.05)box(pivot,'barrier red reflector',s,0,.105,.43,.18,.035,materials.red,{cast:false});pivot.rotation.z=rot}
+for(let x=-26;x<=26;x+=6)cyl(security,x,.1,73,.2,.2,.8,materials.metal,12);
+for(const x of [-13,13]){box(security,'speed table',x,.08,87,9,.16,3,mat('#d4cdbc'));for(let i=0;i<5;i++)box(security,'speed table marking',x-3.5+i*1.75,.18,87,.75,.025,2.5,materials.paint,{cast:false})}
+
+// Human figures: varied silhouettes and outfits, with walking cycles and small group conversations.
+const people=[];
+function person(x,z,shirt,pants,scale=1,role='guest',heading=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=heading;g.scale.setScalar(scale);city.add(g);const top=mat(shirt,.77),bottom=mat(pants,.83),skin=mat(role==='guard'?'#9b684d':'#b77d5e',.92),shoe=materials.black;
+cyl(g,0,.18,0,.16,.2,.28,shoe,10);
+for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.12,.3,0);g.add(leg);cyl(leg,0,.34,0,.09,.12,.68,bottom,10);box(leg,'shoe',0,.03,.055,.17,.1,.3,shoe);leg.userData.walk=side;g.userData.legs??=[];g.userData.legs.push(leg)}
+cyl(g,0,1.04,0,.22,.31,.58,top,12);sphere(g,0,1.48,0,.18,skin,.88,1,1);sphere(g,0,1.64,0,.17,role==='guard'?materials.dark:mat('#28211d'),1,.35,1);
+for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.27,1.27,0);g.add(arm);cyl(arm,0,-.28,0,.075,.1,.54,top,10);sphere(arm,0,-.56,.01,.075,skin);arm.userData.walk=side;g.userData.arms??=[];g.userData.arms.push(arm)}
+if(role==='guard'){box(g,'uniform belt',0,.94,.01,.38,.08,.35,materials.metal);box(g,'security badge',.13,1.31,.2,.08,.12,.03,materials.sand)}
+g.userData.phase=Math.random()*Math.PI*2;g.userData.walking=role==='guest';people.push(g);return g}
+const outfits=[['#b95e45','#344250'],['#577b77','#d0c4aa'],['#d1a45f','#414751'],['#d8d4c8','#657b89'],['#71805b','#383c3d'],['#76647c','#b1a188'],['#345e7b','#ddd5c1']];
+for(let i=0;i<28;i++){const a=i*2.399;const r=12+(i%7)*2.4;const [s,p]=outfits[i%outfits.length];person(Math.cos(a)*r,32+Math.sin(a)*r,s,p,.82+Math.random()*.22,'guest',a+Math.PI/2)}
+for(let i=0;i<8;i++){const [s,p]=outfits[(i+2)%outfits.length];person(-46+i*13,49+(i%2)*5,s,p,.9,'guest',Math.PI)}
+for(const x of [-7,7])person(x,77,'#273b42','#202d31',1.08,'guard',0);
+// parked cars from repository's actual multi-car GLB; hand-built polished fallback cars remain until it loads.
+const parking=new THREE.Group();city.add(parking);
+function fallbackCar(x,z,color){const g=new THREE.Group();g.position.set(x,0,z);parking.add(g);const body=mat(color,.3,.32);box(g,'car lower body',0,.35,0,4.4,.72,2.05,body);box(g,'car cabin',-.15,.95,0,2.5,.75,1.72,mat('#38525a',.2,.25));for(const wx of [-1.42,1.42])for(const wz of [-1.13,1.13]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,20),materials.black);w.rotation.z=Math.PI/2;w.position.set(wx,.37,wz);w.castShadow=true;g.add(w)}box(g,'front lamp',-2.22,.48,.53,.08,.18,.3,materials.white);return g}
+const carColors=['#a6aaa4','#667f87','#a98b68','#7b7770','#3e4f57','#bfc1b9','#78856f','#a65343','#d0c8b8','#4a5d6b'];
+for(let i=0;i<16;i++){const x=-105+i*14;const z= i%2?46:59;fallbackCar(x,z,carColors[i%carColors.length])}
+const draco=new DRACOLoader();draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+const loader=new GLTFLoader().setDRACOLoader(draco);
+const assetRoot='https://raw.githubusercontent.com/AkashStack-200OK/city-3D/main/';
+loader.load(assetRoot+'Transport/Cars/cars.glb',gltf=>{const root=gltf.scene;const nodes=[];root.traverse(o=>{if(o.isMesh)nodes.push(o)});if(!nodes.length)return;const modelGroup=new THREE.Group();for(let i=0;i<Math.min(8,nodes.length);i++){const clone=nodes[i].clone(true);clone.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});const b=new THREE.Box3().setFromObject(clone);const size=b.getSize(new THREE.Vector3());const s=4.1/Math.max(size.x,size.z,1);clone.scale.multiplyScalar(s);const b2=new THREE.Box3().setFromObject(clone);clone.position.y-=b2.min.y;const x=-105+i*28;clone.position.x+=x;clone.position.z+=i%2?46:59;modelGroup.add(clone)}parking.add(modelGroup)},undefined,e=>console.warn('Car asset unavailable; using built-in parking vehicles.',e));
+// Rain gardens, benches, lamps and bollards establish human scale.
+for(const x of [-48,-32,32,48]){box(city,'linear planter',x,.25,52,5,.5,13,materials.green);cyl(city,x,1.1,52,.18,.28,1.7,materials.sand,10);sphere(city,x,3.4,52,2,materials.leaf,1,1.15,1)}
+for(let x=-90;x<=90;x+=30){cyl(city,x,.1,18,.12,.18,5,materials.dark,10);cyl(city,x,5.1,18,.65,.2,.13,materials.metal,16);sphere(city,x,4.8,18,.35,mat('#f2d6a5',.35,.05,{emissive:new THREE.Color('#ffcb79'),emissiveIntensity:.45}))}
+for(const x of [-38,38]){box(city,'timber bench seat',x,.75,43,4,.18,1.2,mat('#806548'));box(city,'bench back',x,1.35,43.5,4,.9,.16,mat('#806548'))}
+const views={arrival:{p:[76,51,104],t:[0,12,21]},facade:{p:[30,25,87],t:[0,12,8]},parking:{p:[112,42,78],t:[16,2,51]},aerial:{p:[10,180,160],t:[0,0,25]}};
+function setView(name){const v=views[name];camera.position.set(...v.p);controls.target.set(...v.t);controls.update();document.querySelectorAll('.viewbar button').forEach(b=>b.classList.toggle('active',b.dataset.view===name))}
+document.querySelectorAll('.viewbar button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+let dusk=false;document.querySelector('#light').onclick=e=>{dusk=!dusk;scene.background.set(dusk?'#273543':'#b9ccd0');scene.fog.color.set(dusk?'#273543':'#b9ccd0');sun.intensity=dusk?1.15:3.2;fill.intensity=dusk ? 0.45 : 1.15;scene.traverse(o=>{if(o.name==='shop glow'&&o.material.emissive)o.material.emissiveIntensity=dusk?1.35:.45});e.currentTarget.textContent=dusk?'DAYLIGHT':'DUSK LIGHT'};
+let touring=false,tourStart=0;document.querySelector('#tour').onclick=()=>{touring=!touring;tourStart=performance.now();document.querySelector('#tour').textContent=touring?'PAUSE WALKTHROUGH Ⅱ':'START WALKTHROUGH ↗'};
+let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min(.04,(now-last)/1000);last=now;people.forEach((p,i)=>{p.userData.phase+=dt*(p.userData.walking?2.2:.4);const phase=p.userData.phase;if(p.userData.walking){p.userData.legs?.forEach(l=>l.rotation.x=Math.sin(phase+(l.userData.walk>0?Math.PI:0))*.42);p.userData.arms?.forEach(a=>a.rotation.x=Math.sin(phase+(a.userData.walk>0?Math.PI:0))*.22);p.position.x+=Math.sin(phase*.43+i)*dt*.28;p.position.z+=Math.cos(phase*.37+i)*dt*.22}else{p.userData.arms?.forEach(a=>a.rotation.x=Math.sin(phase)*.04)}});
+if(touring){const t=(now-tourStart)/1000;const radius=116;camera.position.set(Math.sin(t*.065)*radius,49+Math.sin(t*.13)*7,Math.cos(t*.065)*radius);controls.target.set(0,11,16)}
+controls.update();renderer.render(scene,camera)}
+requestAnimationFrame(animate);setTimeout(()=>document.querySelector('#loading').classList.add('done'),1600);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
